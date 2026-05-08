@@ -1,11 +1,12 @@
 import { useState, useEffect, useCallback } from "preact/hooks";
+import { open } from "@tauri-apps/plugin-dialog";
 import { useKeymapStore } from "./hooks/store";
 import "./LayerDetails.css";
 import { ShortcutInput } from "./components";
 import { debounce } from "./utils/debounce";
 
 function KeyMapPreview({ selectedId }) {
-  const { keymapStore, settingsStore } = useKeymapStore();
+  const { keymapStore, settingsStore, replaceKeymapLayer } = useKeymapStore();
   const [svgContent, setSvgContent] = useState("");
   const [fillColor, setFillColor] = useState("#ffffff");
   const [textColor, setTextColor] = useState("#000000");
@@ -29,6 +30,19 @@ function KeyMapPreview({ selectedId }) {
       setOpacity(opacity);
     }
   }, [selectedId]);
+
+  const handleClick = async () => {
+    const selected = await open({
+      multiple: false,
+      directory: false,
+      filters: [{ name: "SVG Images", extensions: ["svg"] }],
+    });
+    if (selected) {
+      const newContent = await replaceKeymapLayer(selectedId, selected);
+      setSvgContent(newContent);
+    }
+  };
+
   return (
     <div
       style={{
@@ -37,6 +51,7 @@ function KeyMapPreview({ selectedId }) {
         "--keymap-opacity": opacity,
       }}
       className="keymap-preview"
+      onClick={handleClick}
       dangerouslySetInnerHTML={{ __html: svgContent }}
     />
   );
@@ -73,7 +88,7 @@ export default function LayerDetails({ selectedId }) {
         }
       }
     }, 600),
-    [selectedId]
+    [selectedId],
   );
   const handleNameChange = (e) => {
     setName(debounceSave);

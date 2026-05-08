@@ -23,12 +23,33 @@ export function useKeymapStore() {
       newLayers.map(async (curr) => {
         const content = await readTextFile(curr.path);
         await keymapStore.set(curr.id, content);
-      })
+      }),
     );
 
     const allNew = [...(existing || []), ...newLayers];
     settingsStore.set("keymap-layers", allNew);
     return allNew;
+  };
+
+  const replaceKeymapLayer = async (id, filePath) => {
+    const content = await readTextFile(filePath);
+    await keymapStore.set(id, content);
+
+    const saved = await settingsStore.get("keymap-layers");
+    if (Array.isArray(saved)) {
+      const index = saved.findIndex((s) => s.id === id);
+      if (index !== -1) {
+        saved[index] = {
+          ...saved[index],
+          path: filePath,
+          name: filePath.split(/[/\\]/).pop(),
+        };
+        await settingsStore.set("keymap-layers", saved);
+      }
+    }
+
+    await emit("reload-main");
+    return content;
   };
 
   const clearStores = async () => {
@@ -44,6 +65,7 @@ export function useKeymapStore() {
     settingsStore,
     keymapStore,
     addKeymapLayers,
+    replaceKeymapLayer,
     clearStores,
   };
 }
