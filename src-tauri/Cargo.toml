@@ -24,6 +24,38 @@ tauri-plugin-store = "2"
 tauri-plugin-dialog = "2"
 tauri-plugin-fs = "2"
 tauri-plugin-os = "2"
+tokio = { version = "1", features = ["rt", "sync", "macros", "time"] }
+
+[target.'cfg(target_os = "macos")'.dependencies]
+objc2 = "0.6"
+objc2-foundation = { version = "0.3", features = [
+  "NSArray",
+  "NSString",
+  "NSData",
+  "NSRunLoop",
+  "NSDate",
+  "NSObject",
+] }
+objc2-core-bluetooth = { version = "0.3", features = [
+  "CBManager",
+  "CBCentralManager",
+  "CBPeer",
+  "CBPeripheral",
+  "CBService",
+  "CBCharacteristic",
+  "CBAttribute",
+  "CBUUID",
+] }
+
+[target.'cfg(target_os = "windows")'.dependencies]
+windows = { version = "0.58", features = [
+  "Devices_Bluetooth",
+  "Devices_Bluetooth_GenericAttributeProfile",
+  "Devices_Enumeration",
+  "Foundation",
+  "Foundation_Collections",
+  "Storage_Streams",
+] }
 
 [target.'cfg(not(any(target_os = "android", target_os = "ios")))'.dependencies]
 tauri-plugin-global-shortcut = "2"

@@ -4,7 +4,7 @@ import {
   register,
   unregisterAll,
 } from "@tauri-apps/plugin-global-shortcut";
-import { useEffect, useState } from "preact/hooks";
+import { useEffect, useRef, useState } from "preact/hooks";
 import "./Overlay.css";
 import { useKeymapStore } from "../Settings/hooks/store";
 import { listen } from "@tauri-apps/api/event";
@@ -28,6 +28,7 @@ function Overlay() {
     justifyContent: "center",
   });
   const { settingsStore, keymapStore } = useKeymapStore();
+  const layersRef = useRef([]);
 
   async function registerToggleShortcut(shortcut) {
     if (!shortcut) {
@@ -100,6 +101,16 @@ function Overlay() {
         await registerLayerShortcut(layer);
       }
       setActiveLayer(layers[0]);
+      layersRef.current = layers;
+    }
+
+    // Start GATT if enabled
+    const gattEnabled = await settingsStore.get("gatt-enabled");
+    const gattDeviceName = await settingsStore.get("gatt-device-name");
+    if (gattEnabled && gattDeviceName) {
+      invoke("gatt_start", { deviceName: gattDeviceName }).catch((err) =>
+        console.error("gatt_start failed:", err),
+      );
     }
   }
   async function cleanup() {
@@ -112,12 +123,20 @@ function Overlay() {
   useEffect(() => {
     let openUnsub;
     let closeUnsub;
+    let reloadUnsub;
+    let gattUnsub;
     let isMounted = true;
     (async () => {
       await setup();
       openUnsub = listen("settings-opened", cleanup);
       closeUnsub = listen("settings-closed", setup);
       reloadUnsub = listen("reload-main", reload);
+      gattUnsub = listen("gatt-layer-changed", (event) => {
+        const layerIndex = event.payload?.layer;
+        if (typeof layerIndex === "number" && layersRef.current[layerIndex]) {
+          setActiveLayer(layersRef.current[layerIndex]);
+        }
+      });
     })();
     return () => {
       isMounted = false;
@@ -125,6 +144,7 @@ function Overlay() {
       if (openUnsub) openUnsub();
       if (closeUnsub) closeUnsub();
       if (reloadUnsub) reloadUnsub();
+      if (gattUnsub) gattUnsub();
     };
   }, []);
 

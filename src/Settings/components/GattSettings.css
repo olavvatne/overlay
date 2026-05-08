@@ -1,0 +1,71 @@
+.gatt-settings {
+  display: grid;
+  grid-template-columns: auto 1fr;
+  gap: 8px 16px;
+  align-items: center;
+}
+
+.gatt-settings label {
+  font-weight: 500;
+  text-align: right;
+}
+
+.gatt-settings input[type="text"] {
+  padding: 4px 8px;
+  border: 1px solid var(--border-color, #ccc);
+  border-radius: 4px;
+  font-size: 13px;
+}
+
+.gatt-settings input[type="text"]:disabled {
+  opacity: 0.4;
+}
+
+.gatt-disabled {
+  opacity: 0.4;
+  pointer-events: none;
+}
+
+.gatt-toggle-btn {
+  padding: 4px 16px;
+  border: 1px solid var(--border-color, #ccc);
+  border-radius: 4px;
+  background: var(--bg-secondary, #eee);
+  color: var(--text-color, #333);
+  font-size: 13px;
+  cursor: pointer;
+  justify-self: start;
+  transition:
+    background 0.15s,
+    color 0.15s;
+}
+
+.gatt-toggle-btn:hover {
+  opacity: 0.85;
+}
+
+.gatt-toggle-btn--on {
+  background: #4caf50;
+  border-color: #43a047;
+  color: #fff;
+}
+
+.gatt-status {
+  font-size: 13px;
+}
+
+.gatt-status--disconnected {
+  color: #888;
+}
+
+.gatt-status--connecting {
+  color: #e6a817;
+}
+
+.gatt-status--connected {
+  color: #4caf50;
+}
+
+.gatt-status--error {
+  color: #e53935;
+}

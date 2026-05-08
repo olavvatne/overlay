@@ -1,3 +1,5 @@
+mod ble;
+
 use tauri::{
     menu::{Menu, MenuItem, PredefinedMenuItem},
     tray::TrayIconBuilder,
@@ -88,6 +90,10 @@ pub fn run() {
 
             window.maximize().expect("Failed to maximize window");
             resize_window_to_monitor(&window)?;
+
+            // Spawn BLE GATT background worker
+            let ble_state = app.state::<ble::BleState>();
+            ble_state.spawn_worker(app.handle().clone());
 
             let quit_i = MenuItem::with_id(app, QUIT_ID, "Quit", true, None::<&str>)?;
             let toggle_i = MenuItem::with_id(app, TOGGLE_ID, "Show", true, None::<&str>)?;
@@ -184,7 +190,12 @@ pub fn run() {
         })
         .plugin(tauri_plugin_global_shortcut::Builder::new().build())
         .plugin(tauri_plugin_opener::init())
-        .invoke_handler(tauri::generate_handler![toggle_overlay])
+        .manage(ble::BleState::new())
+        .invoke_handler(tauri::generate_handler![
+            toggle_overlay,
+            ble::gatt_start,
+            ble::gatt_stop
+        ])
         .run(tauri::generate_context!())
         .expect("error while running tauri application");
 }

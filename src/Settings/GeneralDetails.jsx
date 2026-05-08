@@ -9,6 +9,7 @@ import {
 } from "./components";
 import { useEffect, useState } from "preact/hooks";
 import ClearSettingsButton from "./components/ClearSettingsButton";
+import GattSettings from "./components/GattSettings";
 
 export default function GeneralDetails() {
   const [version, setVersion] = useState(null);
@@ -36,6 +37,9 @@ export default function GeneralDetails() {
       </section>
       <section>
         <ScreenPosition />
+      </section>
+      <section className="detail-section">
+        <GattSettings />
       </section>
       <section className="detail-section">
         <p>Clear all settings</p>
